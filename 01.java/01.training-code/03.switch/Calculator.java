@@ -22,10 +22,11 @@ public class Calculator {
             scanner.close();
             return;
         }
-        
-        // switch expression을 사용하여 계산
+    
+        //----- 여기에 로직을 작성하세요. ----
 
+        // -- END --
         
-       scanner.close();
+        scanner.close();
     }
 }

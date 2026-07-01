@@ -1,5 +1,3 @@
-package skalajava;
-
 public class skalatest2 {
     public static void main(String[] args) {
         executeLogin(LoginChannel.FACEBOOK);

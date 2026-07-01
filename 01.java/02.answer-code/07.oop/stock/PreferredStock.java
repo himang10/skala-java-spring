@@ -10,6 +10,6 @@ public class PreferredStock extends Stock {
     // 메서드 오버라이딩
     @Override
     public void printInfo() {
-        System.out.println("[우선주] 종목: " + name + ", 가격: " + price + "원, 배당률: " + dividendRate + "%");
+        System.out.println("[우선주] 종목: " + getName() + ", 가격: " + getPrice() + "원, 배당률: " + dividendRate + "%");
     }
 }
