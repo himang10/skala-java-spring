@@ -1,5 +1,0 @@
-com/skala/aopannotation/AopAnnotationApplication.class
-com/skala/aopannotation/aspect/HintAspect.class
-com/skala/aopannotation/service/HintService.class
-com/skala/aopannotation/controller/HintController.class
-com/skala/aopannotation/annotation/Hint.class

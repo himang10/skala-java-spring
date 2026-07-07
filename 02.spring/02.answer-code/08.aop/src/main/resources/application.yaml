@@ -1,10 +1,12 @@
 spring:
+  application:
+    name: myapp
   profiles:
-    active: prod
+    active: local
 
 logging:
   level:
-    org:
-      springframework:
-        web: DEBUG
-        aop: DEBUG
+    '[com.sk.skala.myapp.controller]': DEBUG
+    '[com.sk.skala.myapp.service]': DEBUG
+
+

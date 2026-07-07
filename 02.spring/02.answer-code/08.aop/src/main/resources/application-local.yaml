@@ -1,12 +1,11 @@
-spring:
-  application:
-    name: springboot-local
-
 server:
   port: 8080
 
-my:
-  info:
-    name: "himang10"
-    email: "himang10@gmail.com"
-    role: "developer"
+developer:
+  owner:
+    name: yona
+    role: backend
+    level: middle
+  team:
+    position: "4th floor"
+    detail: "class 4"
