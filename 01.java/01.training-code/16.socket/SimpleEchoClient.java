@@ -19,9 +19,7 @@ public class SimpleEchoClient {
                 BufferedReader reader = new BufferedReader(
                     new InputStreamReader(socket.getInputStream())
                 );
-                PrintWriter writer = new PrintWriter(
-                    socket.getOutputStream(), true
-                )
+                PrintWriter writer = new PrintWriter(socket.getOutputStream(), true);
             ) {
                 // 서버로 메시지 전송
                 writer.println("Hello Server!");

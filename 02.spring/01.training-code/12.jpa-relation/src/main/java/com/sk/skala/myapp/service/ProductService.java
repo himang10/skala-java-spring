@@ -37,39 +37,19 @@ public class ProductService {
         return productRepository.findByStatus(status);
     }
 
-    // 사용자별 상품 목록 조회 (@ManyToOne 연관관계 활용)
-    public List<Product> getProductsByUserId(Long userId) {
-        return productRepository.findByUserId(userId);
-    }
-
-    // 사용자 이름으로 상품 목록 조회
-    public List<Product> getProductsByUserName(String userName) {
-        return productRepository.findByUserName(userName);
-    }
-
-    // 상품 등록 (userId로 User 조회 후 연결)
-    public Product createProduct(Product product, Long userId) {
-        if (userId != null) {
-            User user = userRepository.findById(userId)
-                    .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 사용자입니다. id=" + userId));
-            product.setUser(user);
-        }
+    // 상품 등록
+    public Product createProduct(Product product) {
         return productRepository.save(product);
     }
 
-    // 상품 수정 (userId 변경 가능)
-    public Optional<Product> updateProduct(Long id, Product updated, Long userId) {
+    // 상품 수정
+    public Optional<Product> updateProduct(Long id, Product updated) {
         return productRepository.findById(id).map(product -> {
             product.setName(updated.getName());
             product.setPrice(updated.getPrice());
             product.setStockQuantity(updated.getStockQuantity());
             product.setStatus(updated.getStatus());
             product.setDescription(updated.getDescription());
-            if (userId != null) {
-                User user = userRepository.findById(userId)
-                        .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 사용자입니다. id=" + userId));
-                product.setUser(user);
-            }
             return productRepository.save(product);
         });
     }
@@ -77,5 +57,19 @@ public class ProductService {
     // 상품 삭제
     public void deleteProduct(Long id) {
         productRepository.deleteById(id);
+    }
+
+    // ------------------------------------------------
+    // userId 기반 상품-사용자 연관관계 관리
+
+    // userId 기반으로 상품 목록 검색
+    public List<Product> getProductsByUserId(Long userId) {
+        return productRepository.findByUserId(userId);
+    }
+
+
+    // 사용자 이름으로 상품 목록 조회
+    public List<Product> getProductsByUserName(String userName) {
+        return productRepository.findByUserName(userName);
     }
 }

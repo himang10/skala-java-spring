@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple SSE Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        
+        .button-group {
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        button {
+            padding: 12px 24px;
+            margin: 0 10px;
+            font-size: 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        #connectBtn {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        #connectBtn:hover:not(:disabled) {
+            background-color: #45a049;
+        }
+        
+        #disconnectBtn {
+            background-color: #f44336;
+            color: white;
+        }
+        
+        #disconnectBtn:hover:not(:disabled) {
+            background-color: #da190b;
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .status {
+            text-align: center;
+            margin: 20px 0;
+            padding: 10px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        .status.connected {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .status.disconnected {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .messages {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+            min-height: 200px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .message {
+            padding: 8px;
+            margin: 5px 0;
+            background-color: white;
+            border-left: 3px solid #4CAF50;
+            border-radius: 3px;
+        }
+        
+        .info {
+            color: #666;
+            font-size: 14px;
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e7f3ff;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Server-Sent Events (SSE) 데모</h1>
+        
+        <div class="info">
+            SSE는 서버에서 클라이언트로 실시간 이벤트를 전송하는 단방향 통신 방식입니다.
+        </div>
+        
+        <div class="button-group">
+            <button id="connectBtn" onclick="connect()">연결하기</button>
+            <button id="disconnectBtn" onclick="disconnect()" disabled>연결 끊기</button>
+        </div>
+        
+        <div id="status" class="status disconnected">연결 대기 중</div>
+        
+        <div class="messages" id="messages">
+            <p style="color: #999; text-align: center;">연결하기 버튼을 클릭하여 SSE를 시작하세요.</p>
+        </div>
+    </div>
+    
+    <script>
+        let eventSource = null;
+        
+        /**
+         * SSE 연결 시작
+         */
+        function connect() {
+            if (eventSource) {
+                alert('이미 연결되어 있습니다.');
+                return;
+            }
+            
+            // EventSource 객체 생성
+            eventSource = new EventSource('/sse');
+            
+            // 연결 성공 시
+            eventSource.onopen = function(event) {
+                updateStatus(true);
+                clearMessages();
+                addMessage('SSE 연결이 성공적으로 열렸습니다.');
+            };
+            
+            // 메시지 수신 시
+            eventSource.addEventListener('message', function(event) {
+                addMessage(event.data);
+            });
+            
+            // 에러 발생 시
+            eventSource.onerror = function(event) {
+                addMessage('에러 발생: 연결이 끊어졌습니다.');
+                disconnect();
+            };
+        }
+        
+        /**
+         * SSE 연결 종료
+         */
+        function disconnect() {
+            if (eventSource) {
+                eventSource.close();
+                eventSource = null;
+                updateStatus(false);
+                addMessage('SSE 연결이 종료되었습니다.');
+            }
+        }
+        
+        /**
+         * 상태 업데이트
+         */
+        function updateStatus(connected) {
+            const statusDiv = document.getElementById('status');
+            const connectBtn = document.getElementById('connectBtn');
+            const disconnectBtn = document.getElementById('disconnectBtn');
+            
+            if (connected) {
+                statusDiv.textContent = '연결됨';
+                statusDiv.className = 'status connected';
+                connectBtn.disabled = true;
+                disconnectBtn.disabled = false;
+            } else {
+                statusDiv.textContent = '연결 끊김';
+                statusDiv.className = 'status disconnected';
+                connectBtn.disabled = false;
+                disconnectBtn.disabled = true;
+            }
+        }
+        
+        /**
+         * 메시지 추가
+         */
+        function addMessage(message) {
+            const messagesDiv = document.getElementById('messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message';
+            messageDiv.textContent = message;
+            messagesDiv.appendChild(messageDiv);
+            
+            // 자동 스크롤
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        
+        /**
+         * 메시지 영역 초기화
+         */
+        function clearMessages() {
+            const messagesDiv = document.getElementById('messages');
+            messagesDiv.innerHTML = '';
+        }
+        
+        // 페이지 종료 시 연결 정리
+        window.addEventListener('beforeunload', function() {
+            if (eventSource) {
+                eventSource.close();
+            }
+        });
+    </script>
+</body>
+</html>

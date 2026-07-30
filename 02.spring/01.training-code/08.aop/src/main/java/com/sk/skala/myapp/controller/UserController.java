@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.sk.skala.myapp.aspect.Metrics;
 import com.sk.skala.myapp.domain.User;
 import com.sk.skala.myapp.service.UserService;
 
@@ -28,12 +29,14 @@ public class UserController {
     }
 
     // 모든 사용자 조회
+    @Metrics
     @GetMapping("/users")
     public List<User> getAllUsers() {
         return userService.getAllUsers();
     }
 
     // GET: 특정 사용자 가져오기
+    @Metrics
     @GetMapping("/users/{id}")
     public User getUserById(@PathVariable long id) {
         return userService.getUserById(id).orElse(null);

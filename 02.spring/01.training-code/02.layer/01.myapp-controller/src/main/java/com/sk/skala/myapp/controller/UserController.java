@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.sk.skala.myapp.domain.User;
@@ -34,6 +35,15 @@ public class UserController {
     // GET: 특정 사용자 가져오기
     @GetMapping("/users/{id}")
     public User getUserById(@PathVariable long id) {
+        return users.stream()
+                .filter(user -> user.getId() == id)
+                .findFirst()
+                .orElse(null);
+    }
+
+    // GET: @RequestParam을 사용하여 특정 사용자 검색
+    @GetMapping("/users")
+    public User getUserByIdParam(@RequestParam long id) {
         return users.stream()
                 .filter(user -> user.getId() == id)
                 .findFirst()

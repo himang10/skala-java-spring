@@ -1,5 +1,6 @@
 package com.sk.skala.myapp.controller;
 
+import com.sk.skala.myapp.aspect.Metrics;
 import com.sk.skala.myapp.service.AsyncService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,12 +25,9 @@ public class AsyncController {
      * 예시: GET /api/void?message=test
      */
     @GetMapping("/void")
-    public String callAsyncVoid(@RequestParam String message) {
-        log.info("Controller 시작 - Thread: {}", Thread.currentThread().getName());
-        
-        asyncService.asyncMethodWithoutReturn(message);
-        
-        log.info("Controller 즉시 반환 - Thread: {}", Thread.currentThread().getName());
+    @Metrics
+    public String callAsyncVoid(@RequestParam String message) {        
+        asyncService.asyncMethodWithoutReturn(message);        
         return "비동기 작업이 시작되었습니다. (반환값 없음)";
     }
 
@@ -39,28 +37,10 @@ public class AsyncController {
      * 예시: GET /api/future?message=test
      */
     @GetMapping("/future")
+    @Metrics
     public CompletableFuture<String> callAsyncFuture(@RequestParam String message) {
-        log.info("Controller 시작 - Thread: {}", Thread.currentThread().getName());
-        
-        CompletableFuture<String> future = asyncService.asyncMethodWithReturn(message);
-        
-        log.info("Controller 반환 - Thread: {}", Thread.currentThread().getName());
+        CompletableFuture<String> future = asyncService.asyncMethodWithReturn(message);        
         return future;
-    }
-
-    /**
-     * 동기 메서드 호출 - 비교용
-     * 
-     * 예시: GET /api/sync?message=test
-     */
-    @GetMapping("/sync")
-    public String callSync(@RequestParam String message) {
-        log.info("Controller 시작 (동기) - Thread: {}", Thread.currentThread().getName());
-        
-        String result = asyncService.syncMethod(message);
-        
-        log.info("Controller 완료 (동기) - Thread: {}", Thread.currentThread().getName());
-        return result;
     }
 
     /**

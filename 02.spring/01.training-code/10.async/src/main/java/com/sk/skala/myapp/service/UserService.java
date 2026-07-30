@@ -4,15 +4,11 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
-import org.springframework.validation.annotation.Validated;
 
 import com.sk.skala.myapp.domain.User;
 import com.sk.skala.myapp.repository.UserRepository;
 
-import jakarta.validation.Valid;
-
 @Service
-@Validated
 public class UserService {
 
     private final UserRepository userRepository;
@@ -31,8 +27,8 @@ public class UserService {
         return userRepository.findById(id);
     }
 
-    // 사용자 추가 — @Valid로 User 엔티티 재검증
-    public User createUser(@Valid User user) {
+    // 사용자 추가
+    public User createUser(User user) {
         return userRepository.save(user);
     }
 
@@ -41,8 +37,8 @@ public class UserService {
         userRepository.deleteById(id);
     }
 
-    // 사용자 정보 수정 — @Valid로 User 엔티티 재검증
-    public Optional<User> updateUser(long id, @Valid User updatedUser) {
+    // 사용자 정보 수정
+    public Optional<User> updateUser(long id, User updatedUser) {
         Optional<User> optionalUser = userRepository.findById(id);
         if (optionalUser.isEmpty()) {
             return Optional.empty();

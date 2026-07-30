@@ -45,8 +45,6 @@ public class ProductController {
     }
 
     private ProductResponse toResponse(Product product) {
-        Long userId = product.getUser() != null ? product.getUser().getId() : null;
-        String userName = product.getUser() != null ? product.getUser().getName() : null;
         return new ProductResponse(
                 product.getId(),
                 product.getName(),
@@ -54,9 +52,7 @@ public class ProductController {
                 product.getStockQuantity(),
                 product.getStatus(),
                 product.getDescription(),
-                product.getDisplayLabel(),  // @Transient 필드 — 런타임 계산값
-                userId,
-                userName
+                product.getDisplayLabel()   // @Transient 필드 — 런타임 계산값
         );
     }
 
@@ -86,26 +82,10 @@ public class ProductController {
                 .toList();
     }
 
-    // GET /api/products/user/{userId} — 사용자별 상품 목록 조회 (@ManyToOne 연관관계 활용)
-    @GetMapping("/user/{userId}")
-    public List<ProductResponse> getProductsByUserId(@PathVariable Long userId) {
-        return productService.getProductsByUserId(userId).stream()
-                .map(this::toResponse)
-                .toList();
-    }
-
-    // GET /api/products/user?name=홍길동 — 사용자 이름으로 상품 목록 조회
-    @GetMapping("/user")
-    public List<ProductResponse> getProductsByUserName(@RequestParam String name) {
-        return productService.getProductsByUserName(name).stream()
-                .map(this::toResponse)
-                .toList();
-    }
-
     // POST /api/products — 상품 등록
     @PostMapping
     public ProductResponse createProduct(@Valid @RequestBody ProductRequest request) {
-        Product saved = productService.createProduct(toEntity(request), request.getUserId());
+        Product saved = productService.createProduct(toEntity(request));
         log.info("상품 등록: {}", saved.getDisplayLabel());
         return toResponse(saved);
     }
@@ -114,7 +94,7 @@ public class ProductController {
     @PutMapping("/{id}")
     public ProductResponse updateProduct(@PathVariable Long id,
                                          @Valid @RequestBody ProductRequest request) {
-        return productService.updateProduct(id, toEntity(request), request.getUserId())
+        return productService.updateProduct(id, toEntity(request))
                 .map(this::toResponse)
                 .orElse(null);
     }
@@ -123,5 +103,21 @@ public class ProductController {
     @DeleteMapping("/{id}")
     public void deleteProduct(@PathVariable Long id) {
         productService.deleteProduct(id);
+    }
+
+    // GET /api/products/user?userId=123 — userId 기반 상품 목록 조회
+    @GetMapping(value = "/users", params = "userId")
+    public List<ProductResponse> getProductsByUserId(@RequestParam Long userId) {
+        return productService.getProductsByUserId(userId).stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    // GET /api/products/user?name=홍길동 — 사용자 이름으로 상품 목록 조회
+    @GetMapping(value = "/users", params = "name")
+    public List<ProductResponse> getProductsByUserName(@RequestParam String name) {
+        return productService.getProductsByUserName(name).stream()
+                .map(this::toResponse)
+                .toList();
     }
 }

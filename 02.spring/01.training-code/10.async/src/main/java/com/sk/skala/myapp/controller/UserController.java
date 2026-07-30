@@ -11,11 +11,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import jakarta.validation.Valid;
-
+import com.sk.skala.myapp.aspect.Metrics;
 import com.sk.skala.myapp.domain.User;
-import com.sk.skala.myapp.dto.UserRequest;
-import com.sk.skala.myapp.dto.UserResponse;
 import com.sk.skala.myapp.service.UserService;
 
 import lombok.extern.slf4j.Slf4j;
@@ -31,40 +28,24 @@ public class UserController {
         this.userService = userService;
     }
 
-    // UserRequest → User 엔티티 변환
-    private User toEntity(UserRequest request) {
-        User user = new User();
-        user.setName(request.getName());
-        user.setEmail(request.getEmail());
-        return user;
-    }
-
-    // User 엔티티 → UserResponse 변환
-    private UserResponse toResponse(User user) {
-        return new UserResponse(user.getId(), user.getName(), user.getEmail());
-    }
-
     // 모든 사용자 조회
+    @Metrics
     @GetMapping("/users")
-    public List<UserResponse> getAllUsers() {
-        return userService.getAllUsers().stream()
-                .map(this::toResponse)
-                .toList();
+    public List<User> getAllUsers() {
+        return userService.getAllUsers();
     }
 
     // GET: 특정 사용자 가져오기
+    @Metrics
     @GetMapping("/users/{id}")
-    public UserResponse getUserById(@PathVariable long id) {
-        return userService.getUserById(id)
-                .map(this::toResponse)
-                .orElse(null);
+    public User getUserById(@PathVariable long id) {
+        return userService.getUserById(id).orElse(null);
     }
 
-    // POST: 사용자 추가 — @Valid로 UserRequest 검증
+    // POST: 사용자 추가
     @PostMapping("/users")
-    public UserResponse createUser(@Valid @RequestBody UserRequest request) {
-        User saved = userService.createUser(toEntity(request));
-        return toResponse(saved);
+    public User createUser(@RequestBody User user) {
+        return userService.createUser(user);
     }
 
     // DELETE: 사용자 삭제
@@ -73,12 +54,9 @@ public class UserController {
         userService.deleteUser(id);
     }
 
-    // PUT: 사용자 정보 수정 — @Valid로 UserRequest 검증
+    // PUT: 사용자 정보 수정
     @PutMapping("/users/{id}")
-    public UserResponse updateUser(@PathVariable long id,
-                                   @Valid @RequestBody UserRequest request) {
-        return userService.updateUser(id, toEntity(request))
-                .map(this::toResponse)
-                .orElse(null);
+    public User updateUser(@PathVariable long id, @RequestBody User updatedUser) {
+        return userService.updateUser(id, updatedUser).orElse(null);
     }
 }
